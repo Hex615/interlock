@@ -3,12 +3,20 @@
   "defaults": { "unknown_risky": "ask" },
   "rules": [
     {
-      "id": "fs.recursive-force-delete",
+      "id": "fs.recursive-delete-build-artifacts",
       "tool": "Bash",
-      "command": "\\brm\\s+-\\w*(rf|fr)\\w*",
+      "command": "\\brm\\s+-\\w*(rf|fr)\\w*\\s+(\\./)?(dist|build|out|coverage|node_modules|\\.next|\\.nuxt|\\.expo|\\.turbo|\\.cache|\\.parcel-cache|\\.vite|target|tmp|\\.pytest_cache|__pycache__)/?\\s*$",
+      "action": "allow",
+      "severity": "info",
+      "reason": "Cleaning a known build artifact directory."
+    },
+    {
+      "id": "fs.recursive-delete-dangerous",
+      "tool": "Bash",
+      "command": "\\brm\\s+-\\w*(rf|fr)\\w*\\b.*(\\s/(\\s|$)|\\s/(etc|usr|var|bin|boot|lib|lib64|opt|sys|dev|root|home|srv)(/|\\s|$)|\\s~(/|\\s|$)|\\$HOME|\\$\\{HOME\\}|\\s\\.\\.(/|\\s|$)|\\s\\*(\\s|$)|/\\*)",
       "action": "deny",
       "severity": "critical",
-      "reason": "Recursive force-delete blocked. Scope the path and re-run with human approval."
+      "reason": "Recursive force-delete of a root, home, system, or wildcard path. Blocked."
     },
     {
       "id": "db.prod-destructive",

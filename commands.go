@@ -73,6 +73,29 @@ func cmdAllow(args []string) error {
 	return nil
 }
 
+// cmdEval prints the policy verdict for a command without running it — a
+// read-only dry run for humans (and a clean way to show what the guard does).
+func cmdEval(args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("usage: interlock eval \"<command>\"")
+	}
+	command := strings.Join(args, " ")
+	p, err := loadPolicy()
+	if err != nil {
+		return err
+	}
+	proj, _ := LoadProject("")
+	in := HookInput{ToolName: "Bash", ToolInput: map[string]any{"command": command}}
+	d := p.EvaluateWith(in, proj)
+
+	glyph, color := verdictStyle(d.Action)
+	fmt.Printf("  %s%s %s%s  %s\n", color, glyph, d.Action, reset, command)
+	if d.Rule != nil {
+		fmt.Printf("     %s%s — %s%s\n", dim, d.Rule.ID, d.Rule.Reason, reset)
+	}
+	return nil
+}
+
 // cmdInit installs the PreToolUse hook and drops the default policy pack.
 func cmdInit(args []string) error {
 	scope := "project"

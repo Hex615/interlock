@@ -174,6 +174,7 @@ var riskyHints = []string{
 	"sudo ", "chmod 777", "mkfs", "dd if=", "> /dev/sd",
 	"kubectl delete", "terraform destroy", "shutdown", "reboot",
 	"drop table", "truncate ", ":(){",
+	"rm -rf", "rm -fr", // any other recursive force-delete escalates to ask
 }
 
 func looksRisky(cmd string) bool {

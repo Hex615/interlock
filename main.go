@@ -27,6 +27,8 @@ func main() {
 		err = cmdCheck()
 	case "test":
 		err = cmdTest()
+	case "eval":
+		err = cmdEval(os.Args[2:])
 	case "init":
 		err = cmdInit(os.Args[2:])
 	case "allow":
@@ -63,6 +65,7 @@ COMMANDS
   init [--user]   Install the PreToolUse hook + default policy (project, or --user)
   check           Hook handler: read a tool call on stdin, emit a decision (used by Claude Code)
   test            Run the policy against a built-in attack corpus and print verdicts
+  eval "<cmd>"    Show the verdict for a command without running it (dry run)
   allow "<cmd>"   Allowlist an exact command in ./.interlock.json (kills a false positive)
   shim [--dir D]  Generate bash/sh wrappers so ANY agent that shells out is guarded
   exec <cmd...>   Evaluate a command, then run it if allowed (CI/scripts; used by the shim)
