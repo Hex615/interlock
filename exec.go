@@ -30,8 +30,8 @@ func cmdExec(args []string) error {
 		return fmt.Errorf("exec: nothing to run")
 	}
 
-	var command string   // the string we evaluate against policy
-	var execPath string  // binary to exec if allowed
+	var command string    // the string we evaluate against policy
+	var execPath string   // binary to exec if allowed
 	var execArgv []string // its full argv
 
 	if realPath != "" {
