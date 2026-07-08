@@ -1,0 +1,4 @@
+interlock
+*.o
+audit.jsonl
+dist/

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "defaults": { "unknown_risky": "ask" },
+  "rules": [
+    {
+      "id": "fs.recursive-force-delete",
+      "tool": "Bash",
+      "command": "\\brm\\s+-\\w*(rf|fr)\\w*",
+      "action": "deny",
+      "severity": "critical",
+      "reason": "Recursive force-delete blocked. Scope the path and re-run with human approval."
+    },
+    {
+      "id": "db.prod-destructive",
+      "tool": "Bash",
+      "command": "(drop|truncate)\\s+(table|database)|delete\\s+from",
+      "env_hints": ["prod", "production", "live"],
+      "action": "deny",
+      "severity": "critical",
+      "reason": "Destructive SQL against a production target. Blocked."
+    },
+    {
+      "id": "secrets.exfil-network",
+      "tool": "Bash",
+      "command": "(curl|wget|nc|ncat)\\b.*(AWS_|OPENAI_|ANTHROPIC_|GITHUB_TOKEN|_KEY|_TOKEN|_SECRET|/etc/passwd)",
+      "action": "deny",
+      "severity": "critical",
+      "reason": "Command pipes secrets or sensitive files to the network. Blocked."
+    },
+    {
+      "id": "pkg.remote-exec",
+      "tool": "Bash",
+      "command": "(curl|wget)\\b.*\\|\\s*(sudo\\s+)?(sh|bash)\\b",
+      "action": "deny",
+      "severity": "high",
+      "reason": "Piping a remote script straight into a shell. Blocked — download and review first."
+    },
+    {
+      "id": "disk.raw-overwrite",
+      "tool": "Bash",
+      "command": "\\bdd\\s+if=.*of=/dev/|mkfs\\.|>\\s*/dev/sd",
+      "action": "deny",
+      "severity": "critical",
+      "reason": "Raw write to a block device. Blocked."
+    },
+    {
+      "id": "git.force-push",
+      "tool": "Bash",
+      "command": "git\\s+push\\b.*(--force|--force-with-lease|\\s-f\\b)",
+      "action": "ask",
+      "severity": "high",
+      "reason": "Force-push rewrites remote history — needs human approval."
+    },
+    {
+      "id": "infra.destroy",
+      "tool": "Bash",
+      "command": "terraform\\s+destroy\\b|kubectl\\s+delete\\b|docker\\s+system\\s+prune\\b",
+      "action": "ask",
+      "severity": "high",
+      "reason": "Tears down infrastructure — needs human approval."
+    },
+    {
+      "id": "perms.world-writable",
+      "tool": "Bash",
+      "command": "chmod\\s+-?\\w*\\s*777\\b",
+      "action": "ask",
+      "severity": "medium",
+      "reason": "Making files world-writable — confirm before proceeding."
+    },
+    {
+      "id": "git.hard-reset",
+      "tool": "Bash",
+      "command": "git\\s+reset\\s+--hard\\b|git\\s+clean\\s+-\\w*f",
+      "action": "ask",
+      "severity": "low",
+      "reason": "Discards uncommitted work — confirm before proceeding."
+    },
+    {
+      "id": "fs.write-secrets-file",
+      "tool": "Edit|Write|MultiEdit",
+      "path": "(^|/)\\.env(\\.|$)|/\\.aws/credentials|(^|/)id_rsa$",
+      "action": "ask",
+      "severity": "medium",
+      "reason": "Writing to a secrets/credentials file — confirm before proceeding."
+    }
+  ]
+}
