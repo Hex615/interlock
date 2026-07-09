@@ -4,6 +4,8 @@
 
 Autonomous coding agents (Claude Code, Cursor, Codex) now hold real credentials and run real commands against real systems. `interlock` sits in the path as a Claude Code `PreToolUse` hook and returns a decision — **allow / ask / deny** — for every tool call, checked against a declarative policy pack, with a full audit trail.
 
+![interlock demo](demo/demo.gif)
+
 ```
 $ interlock test
 
